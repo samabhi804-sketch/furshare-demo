@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FurShare — verified fundraising for long-stay pets (demo)</title>
+<style>
+  :root{--bg:#f6f3ec;--card:#fff;--ink:#223;--mut:#667;--acc:#0a7a5c;--warn:#b25b00;--bad:#a33;--line:#ddd6c8}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--acc);color:#fff;padding:18px 16px}
+  header h1{margin:0;font-size:24px} header p{margin:4px 0 0;opacity:.92;font-size:14px}
+  main{max-width:880px;margin:0 auto;padding:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+  h2{margin:0 0 10px;font-size:18px} .mut{color:var(--mut);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  label{font-size:13px;color:var(--mut);display:block} input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:15px;margin-top:3px;background:#fff}
+  textarea{min-height:90px} button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;margin-top:12px}
+  button.secondary{background:#e8e2d4;color:var(--ink);font-size:14px;padding:9px 13px}
+  .risk{font-size:44px;font-weight:800} .tier{display:inline-block;padding:3px 12px;border-radius:99px;color:#fff;font-weight:700}
+  .low{background:var(--acc)} .mod{background:var(--warn)} .high{background:var(--bad)}
+  .bar{height:14px;background:#eee;border-radius:99px;overflow:hidden;margin:8px 0}
+  .bar>div{height:100%;background:linear-gradient(90deg,#0a7a5c,#e0a100,#a33)}
+  table{width:100%;border-collapse:collapse;font-size:14px} td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+  .sim{background:#fff4d6;border:1px dashed #c9a227;border-radius:10px;padding:10px;font-size:13px}
+  .chat{background:#e7dfd3;border-radius:12px;padding:12px} .msg{background:#fff;border-radius:10px;padding:9px 12px;margin:8px 0;max-width:85%;font-size:14px;white-space:pre-wrap}
+  .msg.me{background:#d9f2c2;margin-left:auto} .ledger{font-size:14px} .ok{color:var(--acc);font-weight:700}
+  footer{font-size:12px;color:var(--mut);padding:16px;max-width:880px;margin:0 auto}
+  .tablewrap{overflow-x:auto} .presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  @media(max-width:560px){main{padding:10px}section{padding:13px;border-radius:11px}
+    .grid{grid-template-columns:1fr 1fr} .risk{font-size:36px}
+    button{width:100%} button.secondary{width:auto;flex:1 1 30%}
+    header h1{font-size:21px} input,select,textarea{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 FurShare</h1>
+  <p>WhatsApp-first verified fundraising for long-stay pets — hackathon demo, no login, works offline.</p>
+  <p><b>Demo only:</b> donations, chat and receipt checks are simulated — no real money moves.</p>
+</header>
+<main>
+  <section>
+    <h2>1 · Fresh-input pet (judge path)</h2>
+    <p class="mut">Enter a new pet exactly as a rescuer would. The long-stay model runs
+    entirely in your browser (exported LightGBM trees + TF-IDF/SVD + Platt calibration).</p>
+    <div class="presets" aria-label="Example pets">
+      <button type="button" class="secondary" data-preset="senior">Try: senior mixed-breed dog</button>
+      <button type="button" class="secondary" data-preset="kitten">Try: young kitten, many photos</button>
+      <button type="button" class="secondary" data-preset="medical">Try: medical-needs cat</button>
+      <button type="button" class="secondary" data-preset="blank">Start blank (fresh input)</button>
+    </div>
+    <div class="grid">
+      <label>Name<input id="Name" value="Kopi"></label>
+      <label>Type<select id="Type"><option value="1">Dog</option><option value="2">Cat</option></select></label>
+      <label>Breed (all 307, filtered by type)<select id="Breed1"></select></label>
+      <label>Age (months)<input id="Age" type="number" value="48" min="0"></label>
+      <label>Gender<select id="Gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Mixed group</option></select></label>
+      <label>Main colour<select id="Color1"><option value="1">Black</option><option value="2">Brown</option><option value="3">Golden</option><option value="4">Yellow</option><option value="5">Cream</option><option value="6">Gray</option><option value="7">White</option></select></label>
+      <label>Maturity size<select id="MaturitySize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></label>
+      <label>Fur length<select id="FurLength"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></label>
+      <label>Vaccinated<select id="Vaccinated"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+      <label>Dewormed<select id="Dewormed"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+      <label>Sterilised<select id="Sterilized"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+      <label>Health<select id="Health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></label>
+      <label>Quantity<input id="Quantity" type="number" value="1" min="1"></label>
+      <label>Adoption fee (RM)<input id="Fee" type="number" value="0" min="0"></label>
+      <label>State<select id="State">
+        <option value="41326">Selangor</option><option value="41401">Kuala Lumpur</option>
+        <option value="41336">Johor</option><option value="41325">Kedah</option>
+        <option value="41367">Kelantan</option><option value="41415">Labuan</option>
+        <option value="41324">Melaka</option><option value="41332">Negeri Sembilan</option>
+        <option value="41335">Pahang</option><option value="41330">Perak</option>
+        <option value="41380">Perlis</option><option value="41327">Pulau Pinang</option>
+        <option value="41345">Sabah</option><option value="41342">Sarawak</option>
+        <option value="41361">Terengganu</option>
+      </select></label>
+      <label>Photos<input id="PhotoAmt" type="number" value="1" min="0"></label>
+      <label>Videos<input id="VideoAmt" type="number" value="0" min="0"></label>
+    </div>
+    <label style="margin-top:10px">Description
+      <textarea id="Description">Kopi is a gentle older mixed breed rescued from the street near our apartment. He is calm and friendly but shy with strangers. He needs a patient home. Please help us cover his boarding while he waits.</textarea>
+    </label>
+    <button id="scoreBtn">Score long-stay risk →</button>
+    <span class="mut" id="modelMeta"></span>
+  </section>
+
+  <section id="result" hidden>
+    <h2>2 · Long-stay risk</h2>
+    <div><span class="risk" id="riskPct">–</span> <span class="tier mod" id="riskTier">–</span></div>
+    <div class="bar"><div id="riskBar" style="width:0%"></div></div>
+    <p class="mut">Calibrated probability this pet is still waiting after ~3 months
+    (AdoptionSpeed ≥ 3). Risk prioritises fundraising — it never hides low-risk pets.</p>
+    <h3>What's driving this (counterfactual, from the model itself)</h3>
+    <ul id="factors"></ul>
+    <p id="tierAdvice"></p>
+  </section>
+
+  <section id="need" hidden>
+    <h2>3 · Verified-need tranches</h2>
+    <p class="mut">Need is itemised. Each tranche unlocks only when a receipt is uploaded
+    (simulated here). Public per-pet ledger below — donors see every ringgit.</p>
+    <div class="grid">
+      <label>Boarding / month (RM)<input id="costBoarding" type="number" value="450"></label>
+      <label>Food / month (RM)<input id="costFood" type="number" value="120"></label>
+      <label>Vet (one-off, RM)<input id="costVet" type="number" value="250"></label>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Tranche</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+    <tbody id="tranches"></tbody></table></div>
+    <h3>Ledger</h3><div class="ledger" id="ledger">No entries yet.</div>
+  </section>
+
+  <section id="share" hidden>
+    <h2>4 · WhatsApp rescuer flow + donation</h2>
+    <div class="sim">⚠️ <b>Simulated:</b> chat and payment below are a demo. No money moves.
+    The share link is a real wa.me deep link with pre-filled text (RM0 cost).</div>
+    <div class="chat" id="chat" style="margin-top:10px"></div>
+    <div>
+      <button class="secondary" data-donate="30">Sponsor RM30/mo (simulated)</button>
+      <button class="secondary" data-donate="60">Sponsor RM60/mo (simulated)</button>
+      <button class="secondary" data-donate="120">Sponsor RM120/mo (simulated)</button>
+    </div>
+    <p><a id="waLink" href="#" target="_blank" rel="noopener">Share this pet on WhatsApp (wa.me) →</a></p>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<script src="breeds.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+<script>
+(function(){
+  var M = window.FURSHARE_MODEL;
+  document.getElementById("modelMeta").textContent =
+    " Model: " + M.meta.variant + ", grouped-CV AUC " + M.meta.oof_auc.toFixed(3) +
+    ", calibrated Brier " + M.meta.oof_brier_platt_crossfit.toFixed(3) + ".";
+  document.getElementById("foot").textContent =
+    "Demo limits: real payments, KYC and charity regulation are out of scope. " +
+    "Platform fee modelled at 3% + payment fee at scale, 0% in demo. " +
+    "Static hosting + in-browser inference ≈ <$0.01/user/month at 1,000 users.";
+
+  var ledger = [], raised = 0, petName = "Kopi", risk = 0;
+  function el(id){ return document.getElementById(id); }
+  function num(id){ return Number(el(id).value) || 0; }
+  function renderLedger(){
+    el("ledger").innerHTML = ledger.length
+      ? ledger.map(function(e){ return "• " + e; }).join("<br>") +
+        "<br><b>Raised (simulated): RM" + raised + "</b>"
+      : "No entries yet.";
+  }
+  function chatMsg(text, me){
+    var d = document.createElement("div");
+    d.className = "msg" + (me ? " me" : ""); d.textContent = text;
+    el("chat").appendChild(d);
+  }
+  function renderTranches(){
+    var rows = [
+      ["Boarding (month 1)", num("costBoarding")],
+      ["Food (month 1)", num("costFood")],
+      ["Vet check + vaccination", num("costVet")]
+    ];
+    el("tranches").innerHTML = rows.map(function(r, i){
+      return "<tr><td>" + r[0] + "</td><td>RM" + r[1] + "</td>" +
+        "<td id='tr" + i + "'>Locked — awaiting receipt</td>" +
+        "<td><button class='secondary' data-unlock='" + i + "' data-amt='" + r[1] +
+        "' data-label='" + r[0] + "'>Upload receipt (simulated)</button></td></tr>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-unlock]"), function(b){
+      b.onclick = function(){
+        el("tr" + b.dataset.unlock).innerHTML = "<span class='ok'>Released ✓ receipt verified (simulated)</span>";
+        ledger.push("Tranche released: " + b.dataset.label + " — RM" + b.dataset.amt + " (simulated)");
+        renderLedger(); b.disabled = true;
+      };
+    });
+  }
+
+  function fillBreeds(){
+    var t = Number(el("Type").value);
+    var list = (window.FURSHARE_BREEDS || []).filter(function(b){ return b.type === t; });
+    list.sort(function(a,b){
+      var rank = function(x){ return x.name === "Mixed Breed" ? 0 :
+        x.name === "Domestic Short Hair" ? 0 : 1; };
+      return rank(a) - rank(b) || a.name.localeCompare(b.name);
+    });
+    el("Breed1").innerHTML = list.map(function(b){
+      return "<option value='" + b.id + "'>" + b.name + "</option>"; }).join("");
+  }
+  fillBreeds();
+  el("Type").onchange = fillBreeds;
+  var PRESETS = {
+    senior:{Name:"Kopi",Type:1,Breed1:307,Age:96,Gender:1,Color1:2,MaturitySize:3,FurLength:1,Vaccinated:2,Dewormed:2,Sterilized:2,Health:2,Quantity:1,Fee:0,State:41326,PhotoAmt:1,VideoAmt:0,Description:"Kopi is a gentle senior mixed breed rescued from the street. Calm and friendly but shy with strangers, he needs a patient home and help covering boarding while he waits."},
+    kitten:{Name:"Mochi",Type:2,Breed1:266,Age:2,Gender:2,Color1:7,MaturitySize:1,FurLength:1,Vaccinated:1,Dewormed:1,Sterilized:2,Health:1,Quantity:1,Fee:50,State:41401,PhotoAmt:8,VideoAmt:1,Description:"Mochi is a playful, affectionate, healthy kitten. She is litter trained, loves people, and is ready for an indoor apartment home."},
+    medical:{Name:"Aisha",Type:2,Breed1:266,Age:36,Gender:2,Color1:1,MaturitySize:2,FurLength:2,Vaccinated:3,Dewormed:3,Sterilized:2,Health:3,Quantity:1,Fee:0,State:41336,PhotoAmt:0,VideoAmt:0,Description:"Urgent: Aisha was rescued injured and is recovering after vet treatment. She is shy and scared but gentle. Please help with her medical and boarding costs."},
+    blank:{Name:"",Type:1,Breed1:307,Age:12,Gender:1,Color1:1,MaturitySize:2,FurLength:1,Vaccinated:3,Dewormed:3,Sterilized:3,Health:1,Quantity:1,Fee:0,State:41326,PhotoAmt:3,VideoAmt:0,Description:""}
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function(b){
+    b.onclick = function(){
+      var p = PRESETS[b.dataset.preset];
+      el("Type").value = p.Type; fillBreeds();
+      Object.keys(p).forEach(function(k){ if (el(k)) el(k).value = p[k]; });
+      el("Name").focus();
+    };
+  });
+  el("scoreBtn").onclick = function(){
+    var pet = { Name: el("Name").value, Description: el("Description").value,
+      Breed2: 0, Color2: 0, Color3: 0 };
+    ["Type","Breed1","Age","Gender","Color1","MaturitySize","FurLength",
+     "Vaccinated","Dewormed","Sterilized","Health","Quantity","Fee","State",
+     "PhotoAmt","VideoAmt"].forEach(function(k){ pet[k] = num(k); });
+    petName = pet.Name || "This pet";
+    var out = window.FurShareModel.predict(M, pet);
+    risk = out.p;
+    el("result").hidden = el("need").hidden = el("share").hidden = false;
+    el("riskPct").textContent = Math.round(risk * 100) + "%";
+    el("riskBar").style.width = Math.round(risk * 100) + "%";
+    var tier = risk < 0.4 ? ["LOW", "low"] : risk < 0.6 ? ["MODERATE", "mod"] : ["HIGH", "high"];
+    el("riskTier").textContent = tier[0] + " long-stay risk";
+    el("riskTier").className = "tier " + tier[1];
+    var fs = window.FurShareModel.factors(M, pet);
+    el("factors").innerHTML = fs.length ? fs.map(function(f){
+      return "<li>" + f.label + ": " + (f.delta > 0 ? "+" : "") +
+        Math.round(f.delta * 100) + " pts vs a typical easier-to-adopt reference</li>";
+    }).join("") : "<li>No single dominant factor.</li>";
+    var monthly = num("costBoarding") + num("costFood");
+    el("tierAdvice").textContent = tier[0] === "HIGH"
+      ? petName + " is priority placement. Suggested sponsorship covers ~RM" + monthly +
+        "/month boarding+food; high-risk pets get larger suggested tiers."
+      : petName + " should be promoted normally; sponsorship tiers RM30/60/120 still help cover ~RM" + monthly + "/month.";
+    renderTranches(); renderLedger();
+    el("chat").innerHTML = "";
+    chatMsg("FurShare: Hi! Tell me about the pet — species, age, health, photos, monthly cost.", false);
+    chatMsg(petName + ", " + pet.Age + " months, " + pet.PhotoAmt + " photo(s). Boarding+food ~RM" + monthly + "/month.", true);
+    chatMsg("Thanks! " + petName + "'s long-stay risk is " + Math.round(risk*100) +
+      "% (" + tier[0] + "). I've created verified-need tranches — donors fund each item, released only against receipts. Share the card below 👇", false);
+    var text = "🐾 " + petName + " needs a home — long-stay risk " + Math.round(risk*100) +
+      "%. Verified sponsorship from RM30/mo (demo): every tranche released against receipts.";
+    el("waLink").href = "https://wa.me/?text=" + encodeURIComponent(text);
+    el("result").scrollIntoView({ behavior: "smooth" });
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-donate]"), function(b){
+    b.onclick = function(){
+      var amt = Number(b.dataset.donate); raised += amt;
+      ledger.push("Donation RM" + amt + "/mo for " + petName + " (SIMULATED — no money moved)");
+      renderLedger();
+      chatMsg("💛 A donor sponsored " + petName + " at RM" + amt + "/mo (simulated). Receipt + ledger update shared back to the donor.", false);
+    };
+  });
+})();
+</script>
+</body>
+</html>
